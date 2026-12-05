@@ -37,7 +37,7 @@ export function CheckoutForm({
   paystackAvailable: boolean;
 }) {
   const { items, clearCart } = useStoreCart();
-  const operationId = useRef<string | null>(null);
+  const operationId = useRef<{ intent: string; id: string } | null>(null);
   const [fulfillmentMethod, setFulfillmentMethod] = useState<FulfillmentMethod>("pickup");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
 
@@ -46,17 +46,28 @@ export function CheckoutForm({
     formData: FormData,
   ) => {
     if (!items.length) return { message: "Your cart is empty." };
-    operationId.current ??= crypto.randomUUID();
-    formData.set("operationId", operationId.current);
-    formData.set(
-      "items",
-      JSON.stringify(
-        items.map(({ id, quantity }) => ({
-          product_id: id,
-          quantity,
-        })),
-      ),
-    );
+    const requestedItems = items
+      .map(({ id, quantity }) => ({ product_id: id, quantity }))
+      .sort((left, right) => left.product_id.localeCompare(right.product_id));
+    const fulfillmentMethod = formData.get("fulfillmentMethod");
+    const intent = JSON.stringify({
+      fulfillmentMethod,
+      items: requestedItems,
+      delivery:
+        fulfillmentMethod === "delivery"
+          ? {
+              address: String(formData.get("deliveryAddress") ?? "").trim(),
+              area: String(formData.get("deliveryArea") ?? "").trim(),
+              instructions: String(formData.get("deliveryInstructions") ?? "").trim(),
+            }
+          : null,
+    });
+    // Keep retries idempotent while generating a fresh key for changed order details.
+    if (operationId.current?.intent !== intent) {
+      operationId.current = { intent, id: crypto.randomUUID() };
+    }
+    formData.set("operationId", operationId.current.id);
+    formData.set("items", JSON.stringify(requestedItems));
 
     const result = await placeCustomerOrder(previousState, formData);
     if (result.redirectTo) {

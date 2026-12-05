@@ -90,14 +90,16 @@ export async function advanceDeliveryOrder(formData: FormData) {
   const client = await authorizedOrderClient();
   if (!client) redirect("/staff");
 
-  const { error } = await client.rpc("advance_customer_delivery", {
+  const { data: advancedStage, error } = await client.rpc("advance_customer_delivery", {
     p_order_id: parsedId.data,
     p_next_stage: parsedStage.data,
     p_tracking_reference: parsedReference.data || null,
     p_estimated_at: estimatedAt,
   });
   if (error) redirect("/orders?notice=delivery_error");
-  await sendDeliveryUpdateEmail(parsedId.data, parsedStage.data);
+  if (advancedStage !== null) {
+    await sendDeliveryUpdateEmail(parsedId.data, parsedStage.data);
+  }
   revalidatePath("/orders");
   revalidatePath("/account/orders");
   revalidatePath(`/account/orders/${parsedId.data}`);
@@ -117,7 +119,10 @@ export async function completeDeliveryOrder(formData: FormData) {
   const { error } = await client.rpc("complete_customer_delivery", {
     p_order_id: parsedId.data,
   });
-  if (error) redirect("/orders?notice=delivery_complete_error");
+  if (error) {
+    console.error("[orders] Delivery completion failed.", { code: error.code });
+    redirect("/orders?notice=delivery_complete_error");
+  }
   await sendDeliveryUpdateEmail(parsedId.data, "delivered");
   revalidatePath("/orders");
   revalidatePath("/sales");

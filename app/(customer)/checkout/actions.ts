@@ -137,6 +137,12 @@ export async function placeCustomerOrder(
         });
   const { data, error } = submission;
   if (error) {
+    if (error.code === "23505") {
+      return {
+        message:
+          "This checkout request has already been used. Check your order history, then refresh checkout before placing another order.",
+      };
+    }
     if (error.code === "55000") {
       return {
         message:
@@ -163,6 +169,7 @@ export async function placeCustomerOrder(
     if (error.code === "42501") {
       return { message: "An active customer profile is required to place an order." };
     }
+    console.error("[checkout] Order reservation failed.", { code: error.code });
     return { message: "We couldn’t place your order. Please try again." };
   }
 
