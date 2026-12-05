@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { resolveAuthContext } from "@/lib/auth/authorization";
-import { sendOrderPlacedEmail } from "@/lib/email/notifications";
+import { sendOrderPaidEmail, sendOrderPlacedEmail } from "@/lib/email/notifications";
 import { getServerEnvironment } from "@/lib/env";
 import {
   failPaystackOrderAttempt,
   initializePaystackOrderPayment,
+  verifyAndRecordPaystackPayment,
 } from "@/lib/payments/paystack";
 import { createClient } from "@/lib/supabase/server";
 
@@ -263,13 +264,15 @@ export async function continuePaystackOrderPayment(formData: FormData) {
     .eq("id", parsedOrderId.data)
     .eq("customer_id", customer.customerId)
     .maybeSingle();
-  if (
-    orderError ||
-    !order ||
-    order.payment_method !== "paystack" ||
-    !["pending", "failed"].includes(order.payment_status)
-  ) {
+  if (orderError || !order || order.payment_method !== "paystack") {
     redirect("/account/orders?payment=review");
+  }
+  if (order.payment_status === "paid") {
+    revalidatePath("/account/orders");
+    redirect(`/account/orders?payment=success&order=${encodeURIComponent(order.id)}`);
+  }
+  if (!["pending", "failed"].includes(order.payment_status)) {
+    redirect(`/account/orders?payment=review&order=${order.id}`);
   }
 
   const environment = getServerEnvironment();
@@ -284,12 +287,44 @@ export async function continuePaystackOrderPayment(formData: FormData) {
   const { data: attempts, error } = await client.rpc("start_paystack_order_payment", {
     p_order_id: order.id,
   });
-  const attempt = attempts?.[0];
+  let attempt = attempts?.[0];
   if (error || !attempt) {
     redirect(`/account/orders?payment=review&order=${order.id}`);
   }
 
   let authorizationUrl = attempt.authorization_url;
+  if (authorizationUrl) {
+    let verification: Awaited<ReturnType<typeof verifyAndRecordPaystackPayment>>;
+    try {
+      verification = await verifyAndRecordPaystackPayment(attempt.reference);
+    } catch {
+      redirect(`/account/orders?payment=review&order=${order.id}`);
+    }
+
+    if (verification.status === "success") {
+      await sendOrderPaidEmail(order.id);
+      revalidatePath("/account/orders");
+      revalidatePath(`/account/orders/${order.id}`);
+      redirect(`/account/orders?payment=success&order=${encodeURIComponent(order.id)}`);
+    }
+
+    if (verification.status === "unknown") {
+      redirect(`/account/orders?payment=review&order=${order.id}`);
+    }
+
+    if (verification.status === "failed") {
+      const { data: retryAttempts, error: retryError } = await client.rpc(
+        "start_paystack_order_payment",
+        { p_order_id: order.id },
+      );
+      attempt = retryAttempts?.[0];
+      if (retryError || !attempt) {
+        redirect(`/account/orders?payment=failed&order=${order.id}`);
+      }
+      authorizationUrl = attempt.authorization_url;
+    }
+  }
+
   if (!authorizationUrl) {
     try {
       authorizationUrl = await initializePaystackOrderPayment({
