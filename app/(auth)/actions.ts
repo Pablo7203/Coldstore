@@ -12,18 +12,30 @@ import { normalizeGhanaPhone } from "@/lib/validation/ghana-phone";
 import { sendWelcomeEmail } from "@/lib/email/notifications";
 
 export type AuthActionState = { message?: string; success?: boolean };
+type RegistrationField = "fullName" | "phone" | "email" | "password";
+export type RegistrationActionState = AuthActionState & {
+  fieldErrors?: Partial<Record<RegistrationField, string>>;
+};
 
 const credentialsSchema = z.object({
-  email: z.email().trim().toLowerCase(),
-  password: z.string().min(8),
+  email: z.email("Enter a valid email address.").trim().toLowerCase(),
+  password: z.string().min(8, "Use at least 8 characters."),
 });
 
 const registrationSchema = credentialsSchema.extend({
-  fullName: z.string().trim().min(2).max(120),
+  fullName: z
+    .string()
+    .trim()
+    .min(2, "Enter at least 2 characters for your name.")
+    .max(120, "Keep your name to 120 characters or fewer."),
   phone: z.string().transform((phone, context) => {
     const normalizedPhone = normalizeGhanaPhone(phone);
     if (!normalizedPhone) {
-      context.addIssue({ code: "custom", message: "Enter a valid Ghana phone number." });
+      context.addIssue({
+        code: "custom",
+        message:
+          "Enter a Ghana number with nine digits, using a local or +233 country-code format.",
+      });
       return z.NEVER;
     }
     return normalizedPhone;
@@ -103,9 +115,9 @@ export async function signIn(
 }
 
 export async function signUpCustomer(
-  _previousState: AuthActionState,
+  _previousState: RegistrationActionState,
   formData: FormData,
-): Promise<AuthActionState> {
+): Promise<RegistrationActionState> {
   const parsed = registrationSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -113,12 +125,22 @@ export async function signUpCustomer(
     phone: formData.get("phone"),
   });
   if (!parsed.success) {
-    return { message: "Enter your name, a valid phone number, email, and password." };
+    const fieldErrors = parsed.error.flatten().fieldErrors;
+    return {
+      message: "Please fix the highlighted fields.",
+      fieldErrors: {
+        fullName: fieldErrors.fullName?.[0],
+        phone: fieldErrors.phone?.[0],
+        email: fieldErrors.email?.[0],
+        password: fieldErrors.password?.[0],
+      },
+    };
   }
 
   const supabase = await createClient();
   const origin = await getApplicationOrigin();
   const destination = safeRedirectPath(String(formData.get("next") ?? ""), "/account");
+  const signUpStarted = performance.now();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -132,10 +154,25 @@ export async function signUpCustomer(
         origin + "/auth/callback?event=signup&next=" + encodeURIComponent(destination),
     },
   });
+  phase2Diagnostic("signup.supabase.completed", signUpStarted, error ? "error" : "ok");
 
   if (error) {
+    console.warn("[auth] Customer registration failed.", {
+      code: error.code ?? "unknown",
+      status: error.status ?? null,
+    });
+    const message =
+      error.code === "weak_password"
+        ? "Choose a stronger password that meets the account security requirements."
+        : error.code === "over_email_send_rate_limit"
+          ? "Too many confirmation emails were requested. Wait a few minutes, then try again."
+          : error.code === "signup_disabled"
+            ? "New customer accounts are temporarily unavailable. Please contact the store."
+            : error.code === "user_already_exists" || error.code === "email_exists"
+              ? "An account may already exist for this email. Sign in or use Forgot password."
+              : "We couldn't create the account. If this email is already on a store customer record, contact the store for help.";
     return {
-      message: "We could not complete registration. Check the details and try again.",
+      message,
     };
   }
   if (data.session) {

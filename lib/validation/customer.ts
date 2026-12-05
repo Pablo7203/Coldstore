@@ -13,7 +13,8 @@ export const customerInputSchema = z.object({
       if (!normalized) {
         context.addIssue({
           code: "custom",
-          message: "Enter a valid Ghana phone number.",
+          message:
+            "Enter a Ghana number with nine digits, using a local or +233 country-code format.",
         });
         return z.NEVER;
       }

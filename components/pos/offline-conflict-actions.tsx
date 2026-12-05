@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import {
   resolveOfflinePosOperation,
   type ConflictActionState,
@@ -34,24 +35,26 @@ export function OfflineConflictActions({ operationId }: { operationId: string })
         Mark void only when the physical sale did not complete.
       </p>
       <div className="flex flex-wrap gap-2">
-        <button
+        <ActionSubmitButton
           type="submit"
           name="resolution"
           value="accept"
           disabled={pending}
+          pendingLabel="Saving review…"
           className="min-h-10 rounded-xl bg-[#153c33] px-4 text-sm font-semibold text-white hover:bg-[#2f654f] disabled:opacity-60"
         >
-          {pending ? "Saving review…" : "Accept and record sale"}
-        </button>
-        <button
+          Accept and record sale
+        </ActionSubmitButton>
+        <ActionSubmitButton
           type="submit"
           name="resolution"
           value="void"
           disabled={pending}
+          pendingLabel="Saving review…"
           className="min-h-10 rounded-xl border border-[#d7e0d9] bg-white px-4 text-sm font-semibold text-[#1f2924] hover:bg-[#f7f4ec] disabled:opacity-60"
         >
           Mark void with reason
-        </button>
+        </ActionSubmitButton>
       </div>
       {state.message && (
         <p

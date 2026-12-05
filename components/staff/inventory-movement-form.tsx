@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useActionState } from "react";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import { recordStockMovement } from "@/app/(staff)/products/actions";
 import type { Database } from "@/types/database";
 
@@ -151,12 +152,13 @@ export function InventoryMovementForm({
           {state.message}
         </p>
       ) : null}
-      <button
+      <ActionSubmitButton
         className="min-h-11 w-full rounded-lg bg-[#153c33] px-4 text-sm font-semibold text-white transition hover:bg-[#263b30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f654f] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         disabled={pending || productOptions.length === 0}
+        pendingLabel="Recording…"
       >
-        {pending ? "Recording…" : "Record movement"}
-      </button>
+        Record movement
+      </ActionSubmitButton>
     </form>
   );
 }

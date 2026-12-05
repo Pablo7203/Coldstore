@@ -13,6 +13,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import { requireCustomerContext } from "@/lib/auth/authorization";
 import { StoreProductCard } from "@/components/storefront/store-product-card";
 import { StorefrontHeader } from "@/components/storefront/storefront-header";
@@ -169,9 +170,12 @@ export default async function CustomerAccountPage() {
             </a>
             <div className="my-2 border-t border-[var(--store-line)]" />
             <form action={signOut}>
-              <button className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#9d4029] transition-colors hover:bg-[#fff1eb]">
+              <ActionSubmitButton
+                pendingLabel="Signing out…"
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-[#9d4029] transition-colors hover:bg-[#fff1eb]"
+              >
                 <LogOut size={17} aria-hidden="true" /> Sign out
-              </button>
+              </ActionSubmitButton>
             </form>
           </nav>
 

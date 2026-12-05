@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import { requestPasswordReset, setNewPassword } from "@/app/(auth)/actions";
 import {
   AuthMessage,
@@ -35,9 +36,13 @@ export function RequestPasswordResetForm() {
             className={fieldClassName}
           />
         </div>
-        <button type="submit" disabled={pending} className={submitClassName}>
-          {pending ? "Sending…" : "Send reset link"}
-        </button>
+        <ActionSubmitButton
+          disabled={pending}
+          pendingLabel="Sending…"
+          className={submitClassName}
+        >
+          Send reset link
+        </ActionSubmitButton>
       </form>
       <p className="mt-6 text-sm">
         <Link
@@ -92,9 +97,13 @@ export function SetNewPasswordForm() {
             className={fieldClassName}
           />
         </div>
-        <button type="submit" disabled={pending} className={submitClassName}>
-          {pending ? "Updating…" : "Update password"}
-        </button>
+        <ActionSubmitButton
+          disabled={pending}
+          pendingLabel="Updating…"
+          className={submitClassName}
+        >
+          Update password
+        </ActionSubmitButton>
       </form>
     </div>
   );

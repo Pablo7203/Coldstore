@@ -27,7 +27,9 @@ export async function updateCustomerDetails(
   });
 
   if (!parsed.success) {
-    return { message: "Enter your name and a valid Ghana phone number." };
+    return {
+      message: "Enter your name and a Ghana phone number with nine digits.",
+    };
   }
 
   const client = await createClient();

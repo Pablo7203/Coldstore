@@ -90,6 +90,7 @@ export function PosTerminal({
   const [localReady, setLocalReady] = useState(false);
   const [offlineReady, setOfflineReady] = useState(false);
   const [preparingOffline, setPreparingOffline] = useState(false);
+  const [syncingOffline, setSyncingOffline] = useState(false);
   const [preparedAt, setPreparedAt] = useState<string | null>(null);
   const [persistentStorageGranted, setPersistentStorageGranted] = useState(false);
   const [offlineSales, setOfflineSales] = useState<OfflineSale[]>([]);
@@ -257,6 +258,7 @@ export function PosTerminal({
   const syncOfflineSales = useCallback(async () => {
     if (!navigator.onLine || !cashierUserId || syncingQueueRef.current) return;
     syncingQueueRef.current = true;
+    setSyncingOffline(true);
     let changedCatalog = false;
     try {
       const pending = await offlinePosDb.outbox
@@ -343,6 +345,7 @@ export function PosTerminal({
       if (changedCatalog) await refreshOfflineCatalog();
       await refreshOfflineSales(cashierUserId);
     } finally {
+      setSyncingOffline(false);
       syncingQueueRef.current = false;
     }
   }, [cashierUserId, refreshOfflineCatalog, refreshOfflineSales]);
@@ -854,13 +857,22 @@ export function PosTerminal({
                 type="button"
                 onClick={prepareOfflinePos}
                 disabled={!isOnline || preparingOffline}
-                className="min-h-10 rounded-xl border border-[#153c33] px-3.5 text-sm font-semibold text-[#153c33] hover:bg-[#eaf2f3] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#153c33] px-3.5 text-sm font-semibold text-[#153c33] hover:bg-[#eaf2f3] disabled:cursor-not-allowed disabled:opacity-50"
+                aria-busy={preparingOffline}
               >
-                {preparingOffline
-                  ? "Preparing…"
-                  : offlineReady
-                    ? "Refresh offline data"
-                    : "Prepare offline POS"}
+                {preparingOffline ? (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+                    />
+                    Preparing…
+                  </>
+                ) : offlineReady ? (
+                  "Refresh offline data"
+                ) : (
+                  "Prepare offline POS"
+                )}
               </button>
               {offlineReady && (
                 <a
@@ -882,10 +894,21 @@ export function PosTerminal({
                 <button
                   type="button"
                   onClick={() => void syncOfflineSales()}
-                  disabled={submitting}
-                  className="min-h-9 rounded-lg px-3 text-sm font-semibold text-[#2f654f] underline disabled:opacity-50"
+                  disabled={submitting || syncingOffline}
+                  className="inline-flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#2f654f] underline disabled:opacity-50"
+                  aria-busy={syncingOffline}
                 >
-                  Sync now
+                  {syncingOffline ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+                      />
+                      Syncing sales…
+                    </>
+                  ) : (
+                    "Sync now"
+                  )}
                 </button>
               )}
             </div>
@@ -1287,9 +1310,15 @@ export function PosTerminal({
               (paymentMethod === "credit" && proposedCents > availableCents)
             }
             onClick={completeSale}
-            className="mt-4 min-h-12 w-full rounded-lg bg-[#153c33] px-4 font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f654f] disabled:bg-[#5e6b64]"
+            className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#153c33] px-4 font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f654f] disabled:bg-[#5e6b64]"
             aria-busy={submitting}
           >
+            {submitting ? (
+              <span
+                aria-hidden="true"
+                className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+              />
+            ) : null}
             {submitting
               ? offlineMode
                 ? "Saving sale locally…"

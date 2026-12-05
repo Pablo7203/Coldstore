@@ -7,6 +7,7 @@ import {
   recordPickupCash,
 } from "@/app/(staff)/orders/actions";
 import { StaffWorkspaceNav } from "@/components/staff/staff-workspace-nav";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import { requireStaffContext, userHasPermission } from "@/lib/auth/authorization";
 import { formatAccraDateTime, formatGhs } from "@/lib/inventory/format";
 import { createClient } from "@/lib/supabase/server";
@@ -268,17 +269,23 @@ export default async function StaffOrdersPage({
                         <form action={advanceDeliveryOrder}>
                           <input type="hidden" name="orderId" value={order.id} />
                           <input type="hidden" name="nextStage" value="preparing" />
-                          <button className="min-h-10 rounded-lg bg-[#153c33] px-4 text-sm font-semibold text-white hover:bg-[#2f654f]">
+                          <ActionSubmitButton
+                            pendingLabel="Starting preparation…"
+                            className="min-h-10 rounded-lg bg-[#153c33] px-4 text-sm font-semibold text-white hover:bg-[#2f654f]"
+                          >
                             Start preparing
-                          </button>
+                          </ActionSubmitButton>
                         </form>
                       ) : order.delivery_stage === "preparing" ? (
                         <form action={advanceDeliveryOrder}>
                           <input type="hidden" name="orderId" value={order.id} />
                           <input type="hidden" name="nextStage" value="packed" />
-                          <button className="min-h-10 rounded-lg bg-[#153c33] px-4 text-sm font-semibold text-white hover:bg-[#2f654f]">
+                          <ActionSubmitButton
+                            pendingLabel="Updating order…"
+                            className="min-h-10 rounded-lg bg-[#153c33] px-4 text-sm font-semibold text-white hover:bg-[#2f654f]"
+                          >
                             Mark packed
-                          </button>
+                          </ActionSubmitButton>
                         </form>
                       ) : order.delivery_stage === "packed" ? (
                         <form
@@ -308,18 +315,24 @@ export default async function StaffOrdersPage({
                               className="min-h-10 rounded-lg border border-[#d7e0d9] bg-white px-3 text-sm"
                             />
                           </label>
-                          <button className="min-h-10 rounded-lg bg-[#153c33] px-4 text-sm font-semibold text-white hover:bg-[#2f654f] sm:col-span-2">
+                          <ActionSubmitButton
+                            pendingLabel="Dispatching order…"
+                            className="min-h-10 rounded-lg bg-[#153c33] px-4 text-sm font-semibold text-white hover:bg-[#2f654f] sm:col-span-2"
+                          >
                             Dispatch order
-                          </button>
+                          </ActionSubmitButton>
                         </form>
                       ) : order.delivery_stage === "out_for_delivery" ? (
                         <form action={completeDeliveryOrder}>
                           <input type="hidden" name="orderId" value={order.id} />
-                          <button className="min-h-10 rounded-lg bg-[#153c33] px-4 text-sm font-semibold text-white hover:bg-[#2f654f]">
+                          <ActionSubmitButton
+                            pendingLabel="Completing delivery…"
+                            className="min-h-10 rounded-lg bg-[#153c33] px-4 text-sm font-semibold text-white hover:bg-[#2f654f]"
+                          >
                             {order.payment_method === "paystack"
                               ? "Confirm delivery complete"
                               : "Confirm delivered · cash received"}
-                          </button>
+                          </ActionSubmitButton>
                         </form>
                       ) : order.delivery_stage === "delivered" ? (
                         <span className="text-sm font-medium text-[#2f654f]">
@@ -337,18 +350,24 @@ export default async function StaffOrdersPage({
                       order.status === "preparing" ? (
                       <form action={markPickupOrderReady}>
                         <input type="hidden" name="orderId" value={order.id} />
-                        <button className="min-h-10 rounded-lg border border-[#d7e0d9] px-4 text-sm font-semibold hover:bg-[#f7f4ec]">
+                        <ActionSubmitButton
+                          pendingLabel="Updating order…"
+                          className="min-h-10 rounded-lg border border-[#d7e0d9] px-4 text-sm font-semibold hover:bg-[#f7f4ec]"
+                        >
                           Mark ready for pickup
-                        </button>
+                        </ActionSubmitButton>
                       </form>
                     ) : order.status === "ready" ? (
                       <form action={recordPickupCash}>
                         <input type="hidden" name="orderId" value={order.id} />
-                        <button className="min-h-10 rounded-lg bg-[#153c33] px-4 text-sm font-semibold text-white hover:bg-[#2f654f]">
+                        <ActionSubmitButton
+                          pendingLabel="Completing pickup…"
+                          className="min-h-10 rounded-lg bg-[#153c33] px-4 text-sm font-semibold text-white hover:bg-[#2f654f]"
+                        >
                           {order.payment_method === "paystack"
                             ? "Complete paid pickup"
                             : "Confirm cash received & complete"}
-                        </button>
+                        </ActionSubmitButton>
                       </form>
                     ) : order.status === "completed" ? (
                       <span className="text-sm font-medium text-[#2f654f]">

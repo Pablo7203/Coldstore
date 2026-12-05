@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import { createStaffAccount } from "@/app/(staff)/staff/actions";
 import {
   AuthMessage,
@@ -80,9 +81,13 @@ export function CreateStaffForm() {
           </select>
         </div>
         <div className="sm:col-span-2">
-          <button type="submit" disabled={pending} className={submitClassName}>
-            {pending ? "Creating account…" : "Create staff account"}
-          </button>
+          <ActionSubmitButton
+            disabled={pending}
+            pendingLabel="Creating account…"
+            className={submitClassName}
+          >
+            Create staff account
+          </ActionSubmitButton>
         </div>
       </form>
     </section>

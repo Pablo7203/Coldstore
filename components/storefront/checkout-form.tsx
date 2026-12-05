@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -491,7 +492,7 @@ export function CheckoutForm({
           </p>
         ) : null}
 
-        <button
+        <ActionSubmitButton
           type="submit"
           disabled={
             pending ||
@@ -499,16 +500,15 @@ export function CheckoutForm({
             (fulfillmentMethod === "delivery" && deliveryFee === null) ||
             (paymentMethod === "paystack" && !paystackAvailable)
           }
+          pendingLabel="Securing your order…"
           className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#b7472a] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#97391f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#153c33] disabled:cursor-not-allowed disabled:bg-[#b7bdb8]"
         >
-          {pending
-            ? "Securing your order…"
-            : paymentMethod === "paystack"
-              ? "Continue to secure payment"
-              : fulfillmentMethod === "delivery"
-                ? "Place delivery order"
-                : "Reserve for pickup"}
-        </button>
+          {paymentMethod === "paystack"
+            ? "Continue to secure payment"
+            : fulfillmentMethod === "delivery"
+              ? "Place delivery order"
+              : "Reserve for pickup"}
+        </ActionSubmitButton>
         <Link
           href="/cart"
           className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#153c33] underline-offset-4 hover:underline"

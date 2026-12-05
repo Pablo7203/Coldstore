@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, CreditCard, PackageCheck } from "lucide-react";
 import { continuePaystackOrderPayment } from "@/app/(customer)/checkout/actions";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import { requireCustomerContext } from "@/lib/auth/authorization";
 import { getServerEnvironment } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -195,12 +196,15 @@ export default async function CustomerOrdersPage({
                   canRetryPaystack ? (
                     <form action={continuePaystackOrderPayment} className="mt-4">
                       <input type="hidden" name="orderId" value={order.id} />
-                      <button className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#b7472a] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#97391f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#153c33]">
+                      <ActionSubmitButton
+                        pendingLabel="Opening secure payment…"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#b7472a] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#97391f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#153c33]"
+                      >
                         <CreditCard size={16} aria-hidden="true" />
                         {order.payment_status === "failed"
                           ? "Retry online payment"
                           : "Continue online payment"}
-                      </button>
+                      </ActionSubmitButton>
                     </form>
                   ) : (
                     <p className="mt-4 rounded-xl bg-[var(--store-soft)] p-3 text-sm text-[var(--store-muted)]">

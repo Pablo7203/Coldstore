@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, UserRound } from "lucide-react";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import {
   requestCustomerEmailChange,
   updateCustomerDetails,
@@ -136,13 +137,14 @@ export function CustomerDetailsCard({
                 {detailsState.message}
               </p>
             ) : null}
-            <button
+            <ActionSubmitButton
               type="submit"
               disabled={detailsPending}
+              pendingLabel="Saving…"
               className="store-button-primary w-full justify-center disabled:cursor-wait disabled:opacity-60"
             >
-              {detailsPending ? "Saving…" : "Save details"}
-            </button>
+              Save details
+            </ActionSubmitButton>
           </form>
 
           <form
@@ -194,13 +196,14 @@ export function CustomerDetailsCard({
                 {emailState.message}
               </p>
             ) : null}
-            <button
+            <ActionSubmitButton
               type="submit"
               disabled={emailPending}
+              pendingLabel="Sending links…"
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#2f654f] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#39785e] disabled:cursor-wait disabled:opacity-60"
             >
-              {emailPending ? "Sending links…" : "Send confirmation links"}
-            </button>
+              Send confirmation links
+            </ActionSubmitButton>
           </form>
         </div>
       ) : null}

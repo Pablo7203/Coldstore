@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { updateDeliveryRate } from "@/app/(staff)/settings/actions";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import { StaffWorkspaceNav } from "@/components/staff/staff-workspace-nav";
 import { requireStaffContext, userHasPermission } from "@/lib/auth/authorization";
 import { formatGhs } from "@/lib/inventory/format";
@@ -89,9 +90,12 @@ export default async function DeliverySettingsPage({
                 Up to two decimal places. Use 0.00 for free delivery.
               </span>
             </label>
-            <button className="min-h-12 self-end rounded-lg bg-[#153c33] px-5 text-sm font-semibold text-white hover:bg-[#2f654f]">
+            <ActionSubmitButton
+              pendingLabel="Saving rate…"
+              className="min-h-12 self-end rounded-lg bg-[#153c33] px-5 text-sm font-semibold text-white hover:bg-[#2f654f]"
+            >
               Save flat rate
-            </button>
+            </ActionSubmitButton>
           </form>
         </section>
 

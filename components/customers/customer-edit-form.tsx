@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { updateCustomer } from "@/app/(staff)/customers/actions";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 
 export function CustomerEditForm({
   customer,
@@ -82,12 +83,13 @@ export function CustomerEditForm({
         Customer records are deactivated rather than deleted. Existing sales keep their
         customer reference.
       </p>
-      <button
+      <ActionSubmitButton
         disabled={busy}
+        pendingLabel="Saving…"
         className="min-h-11 rounded-lg bg-[#153c33] px-4 font-semibold text-white disabled:opacity-60"
       >
-        {busy ? "Saving…" : "Save customer"}
-      </button>
+        Save customer
+      </ActionSubmitButton>
       <p role="status" aria-live="polite">
         {message}
       </p>

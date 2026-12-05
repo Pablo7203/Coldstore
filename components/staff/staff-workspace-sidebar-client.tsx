@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 
 const links = [
   { href: "/staff", label: "Workspace", icon: Home },
@@ -199,10 +200,13 @@ export function StaffWorkspaceSidebarClient({
             <span>Store operations workspace</span>
           </div>
           <form action={signOut}>
-            <button className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-white/15 px-3 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e6b94f]">
+            <ActionSubmitButton
+              pendingLabel="Signing out…"
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-white/15 px-3 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e6b94f]"
+            >
               <LogOut aria-hidden="true" className="size-[18px]" strokeWidth={1.8} />
               Sign out
-            </button>
+            </ActionSubmitButton>
           </form>
         </div>
       </aside>

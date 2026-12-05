@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import { saveCategory, saveProduct } from "@/app/(staff)/products/actions";
 import type { Database } from "@/types/database";
 
@@ -73,9 +74,13 @@ export function CategoryForm({ category }: { category?: Category }) {
       ) : null}
       <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
         <ActionMessage state={state} />
-        <button className={buttonClass} disabled={pending}>
-          {pending ? "Saving…" : category ? "Save category" : "Add category"}
-        </button>
+        <ActionSubmitButton
+          className={buttonClass}
+          disabled={pending}
+          pendingLabel="Saving category…"
+        >
+          {category ? "Save category" : "Add category"}
+        </ActionSubmitButton>
       </div>
     </form>
   );
@@ -199,9 +204,13 @@ export function ProductForm({
       ) : null}
       <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
         <ActionMessage state={state} />
-        <button className={buttonClass} disabled={pending || categories.length === 0}>
-          {pending ? "Saving…" : product ? "Save product" : "Create product"}
-        </button>
+        <ActionSubmitButton
+          className={buttonClass}
+          disabled={pending || categories.length === 0}
+          pendingLabel="Saving product…"
+        >
+          {product ? "Save product" : "Create product"}
+        </ActionSubmitButton>
       </div>
     </form>
   );

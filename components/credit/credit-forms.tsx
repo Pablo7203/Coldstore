@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import { saveCreditAccount, recordCreditRepayment } from "@/app/(staff)/credit/actions";
 import { formatGhs } from "@/lib/inventory/format";
 
@@ -50,12 +51,13 @@ export function CreditAccountForm({
           <option value="suspended">Suspended</option>
         </select>
       </label>
-      <button
+      <ActionSubmitButton
         disabled={pending}
+        pendingLabel={pendingLabel}
         className="min-h-11 self-end rounded-lg bg-[#153c33] px-4 font-semibold text-white disabled:opacity-60"
       >
-        {pending ? pendingLabel : submitLabel}
-      </button>
+        {submitLabel}
+      </ActionSubmitButton>
       {state.message && (
         <p role={state.success ? "status" : "alert"} className="text-sm">
           {state.message}
@@ -106,12 +108,13 @@ export function RepaymentForm({
           className="min-h-11 rounded-lg border px-3"
         />
       </label>
-      <button
+      <ActionSubmitButton
         disabled={pending}
+        pendingLabel="Recording…"
         className="min-h-11 rounded-lg bg-[#153c33] px-4 font-semibold text-white disabled:opacity-60"
       >
-        {pending ? "Recording…" : "Record repayment"}
-      </button>
+        Record repayment
+      </ActionSubmitButton>
       {state.message && (
         <p role={state.success ? "status" : "alert"} className="self-center text-sm">
           {state.message}

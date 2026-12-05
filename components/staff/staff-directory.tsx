@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { deactivateStaffAccount } from "@/app/(staff)/staff/actions";
 import { AuthMessage } from "@/components/auth/auth-shell";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import type { Database } from "@/types/database";
 
 type StaffProfile = Database["public"]["Tables"]["staff_profiles"]["Row"];
@@ -44,13 +45,14 @@ function StaffDirectoryRow({ profile }: { profile: StaffProfile }) {
       {profile.is_active ? (
         <form action={formAction}>
           <input type="hidden" name="userId" value={profile.user_id} />
-          <button
+          <ActionSubmitButton
             type="submit"
             disabled={pending}
+            pendingLabel="Deactivating…"
             className="min-h-10 rounded-lg border border-[#d7e0d9] px-3 text-sm font-medium hover:bg-[#f7f4ec] disabled:opacity-60"
           >
-            {pending ? "Deactivating…" : "Deactivate"}
-          </button>
+            Deactivate
+          </ActionSubmitButton>
         </form>
       ) : null}
     </li>

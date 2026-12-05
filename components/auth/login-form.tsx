@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { ActionSubmitButton } from "@/components/ui/action-submit-button";
 import { signIn } from "@/app/(auth)/actions";
 import {
   AuthMessage,
@@ -64,9 +65,13 @@ export function LoginForm({ notice, next }: { notice?: string; next?: string }) 
             className={fieldClassName}
           />
         </div>
-        <button type="submit" disabled={pending} className={submitClassName}>
-          {pending ? "Signing in…" : "Sign in"}
-        </button>
+        <ActionSubmitButton
+          disabled={pending}
+          pendingLabel="Signing in…"
+          className={submitClassName}
+        >
+          Sign in
+        </ActionSubmitButton>
       </form>
       <p className="mt-6 text-sm text-[#5e6b64]">
         Shopping with us online?{" "}

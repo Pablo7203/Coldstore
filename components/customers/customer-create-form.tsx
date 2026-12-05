@@ -115,9 +115,20 @@ export function CustomerCreateForm({
       )}
       <button
         disabled={busy}
-        className="min-h-11 rounded-lg bg-[#153c33] px-4 font-semibold text-white disabled:opacity-60"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#153c33] px-4 font-semibold text-white disabled:opacity-60"
+        aria-busy={busy}
       >
-        {busy ? "Saving customer…" : "Create customer"}
+        {busy ? (
+          <>
+            <span
+              aria-hidden="true"
+              className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+            />
+            Saving customer…
+          </>
+        ) : (
+          "Create customer"
+        )}
       </button>
       <p
         role="status"
