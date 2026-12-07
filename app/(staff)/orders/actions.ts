@@ -86,6 +86,9 @@ export async function advanceDeliveryOrder(formData: FormData) {
   if (etaDate && Number.isNaN(etaDate.getTime())) {
     redirect("/orders?notice=delivery_invalid");
   }
+  if (etaDate && etaDate.getTime() <= Date.now()) {
+    redirect("/orders?notice=delivery_eta_past");
+  }
   const estimatedAt = etaDate?.toISOString() ?? null;
   const client = await authorizedOrderClient();
   if (!client) redirect("/staff");
@@ -96,7 +99,19 @@ export async function advanceDeliveryOrder(formData: FormData) {
     p_tracking_reference: parsedReference.data || null,
     p_estimated_at: estimatedAt,
   });
-  if (error) redirect("/orders?notice=delivery_error");
+  if (error) {
+    if (
+      error.message.includes("Tracking reference or estimated delivery time is invalid.")
+    ) {
+      redirect("/orders?notice=delivery_details_invalid");
+    }
+    console.error("[orders] Delivery progress update failed.", {
+      code: error.code,
+      message: error.message,
+      orderId: parsedId.data,
+    });
+    redirect("/orders?notice=delivery_error");
+  }
   if (advancedStage !== null) {
     await sendDeliveryUpdateEmail(parsedId.data, parsedStage.data);
   }

@@ -38,6 +38,10 @@ const notices: Record<string, string> = {
   collected: "Cash collection recorded and order completed.",
   delivery_updated: "Delivery progress updated.",
   delivery_error: "We couldn’t update delivery progress. Check the order status.",
+  delivery_eta_past:
+    "Choose a future estimated arrival time in Accra time, or leave it blank to dispatch without an ETA.",
+  delivery_details_invalid:
+    "The tracking reference must be 120 characters or fewer, and any ETA must be in the future. Leave it blank if unsure.",
   delivery_invalid: "Check the tracking reference and estimated time, then try again.",
   delivery_completed: "Delivery marked complete and cash received.",
   delivery_complete_error:
@@ -308,12 +312,17 @@ export default async function StaffOrdersPage({
                             />
                           </label>
                           <label className="grid gap-1 text-xs font-medium">
-                            Estimated arrival · Accra time
+                            Estimated arrival · Accra time{" "}
+                            <span className="font-normal text-[#5e6b64]">(optional)</span>
                             <input
                               name="estimatedAt"
                               type="datetime-local"
+                              min={new Date().toISOString().slice(0, 16)}
                               className="min-h-10 rounded-lg border border-[#d7e0d9] bg-white px-3 text-sm"
                             />
+                            <span className="font-normal text-[#5e6b64]">
+                              Leave blank if you do not have an arrival estimate yet.
+                            </span>
                           </label>
                           <ActionSubmitButton
                             pendingLabel="Dispatching order…"
