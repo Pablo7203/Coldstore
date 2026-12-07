@@ -17,6 +17,8 @@ import {
   type CheckoutActionState,
 } from "@/app/(customer)/checkout/actions";
 import { formatAccraDateTime, formatGhs } from "@/lib/inventory/format";
+import { MAX_ONLINE_ORDER_ITEM_COUNT } from "@/lib/orders/limits";
+import { STORE_PHONE_DISPLAY, STORE_PHONE_E164 } from "@/lib/store/contact";
 import { useStoreCart } from "@/components/storefront/store-cart";
 
 const initialState: CheckoutActionState = {};
@@ -89,6 +91,8 @@ export function CheckoutForm({
     0,
   );
   const deliveryTotal = estimatedSubtotal + (deliveryFee ?? 0);
+  const totalItemCount = items.reduce((total, item) => total + item.quantity, 0);
+  const isBulkOrder = totalItemCount > MAX_ONLINE_ORDER_ITEM_COUNT;
 
   if (state.success) {
     const isDelivery = state.fulfillmentMethod === "delivery";
@@ -467,6 +471,60 @@ export function CheckoutForm({
           </div>
         </dl>
 
+        <div
+          role={isBulkOrder ? "alert" : "note"}
+          className={`mt-4 flex gap-3 rounded-xl p-3 text-xs leading-5 ${
+            isBulkOrder ? "bg-[#fff4d6] text-[#65420f]" : "bg-[#eaf2f3] text-[#1f2924]"
+          }`}
+        >
+          <Store
+            size={16}
+            className="mt-0.5 shrink-0 text-[#2f654f]"
+            aria-hidden="true"
+          />
+          <p>
+            {isBulkOrder ? (
+              <>
+                Your cart has {totalItemCount} items. Online checkout supports up to{" "}
+                {MAX_ONLINE_ORDER_ITEM_COUNT} items total. For this larger order, please{" "}
+                <Link
+                  href="/#visit"
+                  className="font-semibold underline underline-offset-2"
+                >
+                  visit our shop in Osu
+                </Link>{" "}
+                or call us on{" "}
+                <a
+                  href={`tel:${STORE_PHONE_E164}`}
+                  className="font-semibold underline underline-offset-2"
+                >
+                  {STORE_PHONE_DISPLAY}
+                </a>{" "}
+                to arrange it.
+              </>
+            ) : (
+              <>
+                Online orders are limited to {MAX_ONLINE_ORDER_ITEM_COUNT} items total.
+                For a bulk order above {MAX_ONLINE_ORDER_ITEM_COUNT}, please{" "}
+                <Link
+                  href="/#visit"
+                  className="font-semibold underline underline-offset-2"
+                >
+                  visit our shop in Osu
+                </Link>{" "}
+                or call us on{" "}
+                <a
+                  href={`tel:${STORE_PHONE_E164}`}
+                  className="font-semibold underline underline-offset-2"
+                >
+                  {STORE_PHONE_DISPLAY}
+                </a>{" "}
+                to arrange it.
+              </>
+            )}
+          </p>
+        </div>
+
         <p className="mt-4 flex gap-2 rounded-xl bg-[var(--store-soft)] p-3 text-xs leading-5 text-[var(--store-muted)]">
           <ShieldCheck
             size={16}
@@ -497,6 +555,7 @@ export function CheckoutForm({
           disabled={
             pending ||
             !items.length ||
+            isBulkOrder ||
             (fulfillmentMethod === "delivery" && deliveryFee === null) ||
             (paymentMethod === "paystack" && !paystackAvailable)
           }

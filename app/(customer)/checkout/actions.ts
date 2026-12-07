@@ -6,6 +6,8 @@ import { z } from "zod";
 import { resolveAuthContext } from "@/lib/auth/authorization";
 import { sendOrderPaidEmail, sendOrderPlacedEmail } from "@/lib/email/notifications";
 import { getServerEnvironment } from "@/lib/env";
+import { MAX_ONLINE_ORDER_ITEM_COUNT } from "@/lib/orders/limits";
+import { STORE_PHONE_DISPLAY } from "@/lib/store/contact";
 import {
   failPaystackOrderAttempt,
   initializePaystackOrderPayment,
@@ -50,6 +52,49 @@ const orderItemsSchema = z
   .max(50)
   .refine((items) => new Set(items.map((item) => item.product_id)).size === items.length);
 
+async function describeStockConflict(
+  client: Awaited<ReturnType<typeof createClient>>,
+  items: z.infer<typeof orderItemsSchema>,
+  databaseMessage: string,
+) {
+  const stockError = databaseMessage.match(
+    /^(?:Insufficient available stock|Stock is unavailable) for (.+)\.$/u,
+  );
+  if (!stockError) {
+    return "Stock changed while you were checking out. Your order was not placed. Review your cart and try again.";
+  }
+
+  const productName = stockError[1];
+  const { data: products, error } = await client.rpc("get_orderable_catalog", {
+    p_query: productName.slice(0, 100),
+    p_category_id: null,
+    p_limit: 100,
+  });
+  if (error || !products) {
+    return `${productName} could not be reserved because its available stock changed. Your order was not placed. Reduce its quantity or remove it, then try again.`;
+  }
+
+  const product = products.find(
+    (candidate) =>
+      candidate.name === productName &&
+      items.some((item) => item.product_id === candidate.product_id),
+  );
+  const requestedItem = product
+    ? items.find((item) => item.product_id === product.product_id)
+    : undefined;
+  if (!product || !requestedItem) {
+    return `${productName} could not be reserved because its available stock changed. Your order was not placed. Reduce its quantity or remove it, then try again.`;
+  }
+
+  // Checkout quantities are whole units, so fractional stock cannot be ordered.
+  const available = Math.max(0, Math.floor(Number(product.available_to_order)));
+  if (available === 0) {
+    return `There are no ${productName} units available right now, but your cart has ${requestedItem.quantity}. Remove it or try again after a restock. Your order was not placed.`;
+  }
+
+  return `Only ${available} ${available === 1 ? "unit" : "units"} of ${productName} can be reserved right now; your cart has ${requestedItem.quantity}. Reduce the quantity to ${available} or less, or remove it, then try again. Your order was not placed.`;
+}
+
 export async function placeCustomerOrder(
   _previous: CheckoutActionState,
   formData: FormData,
@@ -69,6 +114,15 @@ export async function placeCustomerOrder(
   const parsedItems = orderItemsSchema.safeParse(decodedItems);
   if (!parsedItems.success) {
     return { message: "Your cart contains an invalid item or quantity." };
+  }
+  const totalItemCount = parsedItems.data.reduce(
+    (total, item) => total + item.quantity,
+    0,
+  );
+  if (totalItemCount > MAX_ONLINE_ORDER_ITEM_COUNT) {
+    return {
+      message: `Online checkout is limited to ${MAX_ONLINE_ORDER_ITEM_COUNT} items total. Your cart has ${totalItemCount}. For orders above ${MAX_ONLINE_ORDER_ITEM_COUNT} items, please visit our shop in Osu or call us on ${STORE_PHONE_DISPLAY} to arrange your order.`,
+    };
   }
   const method = fulfillmentSchema.safeParse(formData.get("fulfillmentMethod"));
   if (!method.success) return { message: "Choose pickup or delivery to continue." };
@@ -158,8 +212,7 @@ export async function placeCustomerOrder(
     }
     if (error.code === "23514") {
       return {
-        message:
-          "We couldn’t reserve all the requested stock. Reduce the quantities or remove unavailable items, then try again.",
+        message: await describeStockConflict(client, parsedItems.data, error.message),
       };
     }
     if (error.code === "P0002") {
