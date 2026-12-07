@@ -45,7 +45,7 @@ const notices: Record<string, string> = {
   delivery_invalid: "Check the tracking reference and estimated time, then try again.",
   delivery_completed: "Delivery marked complete and cash received.",
   delivery_complete_error:
-    "We couldn’t complete delivery. Check its status and payment record.",
+    "We couldn’t complete delivery. It should still be out for delivery; refresh, check payment and stock, then retry.",
   ready_error: "We couldn’t mark that order ready. It may have expired or been updated.",
   collect_error:
     "We couldn’t complete the cash collection. Check order status and stock.",

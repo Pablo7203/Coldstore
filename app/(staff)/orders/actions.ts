@@ -135,7 +135,11 @@ export async function completeDeliveryOrder(formData: FormData) {
     p_order_id: parsedId.data,
   });
   if (error) {
-    console.error("[orders] Delivery completion failed.", { code: error.code });
+    console.error("[orders] Delivery completion failed.", {
+      code: error.code,
+      message: error.message,
+      orderId: parsedId.data,
+    });
     redirect("/orders?notice=delivery_complete_error");
   }
   await sendDeliveryUpdateEmail(parsedId.data, "delivered");
