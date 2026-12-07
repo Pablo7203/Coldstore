@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { StaffWorkspaceNav } from "@/components/staff/staff-workspace-nav";
 import { PrintReceiptButton } from "@/components/pos/print-receipt-button";
 import { formatGhs, formatQuantity } from "@/lib/inventory/format";
@@ -30,7 +29,62 @@ export default async function SaleReceiptPage({
       </main>
     );
   const { data: rows, error } = await client.rpc("get_pos_sale", { p_sale_id: saleId });
-  if (error || !rows?.length) notFound();
+  if (error || !rows?.length) {
+    if (error) {
+      console.error("[sales.receipt] Could not load POS receipt", {
+        saleId,
+        code: error.code,
+        message: error.message,
+      });
+    }
+
+    return (
+      <main className="min-h-svh bg-[#f7f4ec] px-4 py-6 text-[#1f2924] sm:px-8 sm:py-8">
+        <div className="mx-auto max-w-4xl">
+          <StaffWorkspaceNav
+            active="/sales"
+            canUsePos={canUsePos}
+            canViewSales
+            canViewCustomers={canViewCustomers}
+            canViewHistory={canViewHistory}
+            canViewCredit={canViewCredit}
+          />
+          <section className="mx-auto mt-8 max-w-2xl rounded-2xl border border-[#d7e0d9] bg-white p-6 sm:p-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#5e6b64]">
+              POS receipt
+            </p>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+              We couldn’t load this receipt
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-[#5e6b64]">
+              {error
+                ? "The sale may already be recorded. Check sales history before trying it again."
+                : "No sale was found for this reference. If you just completed a sale, check sales history before entering it again."}
+            </p>
+            <p className="mt-4 rounded-lg bg-[#eaf2f3] px-4 py-3 text-sm">
+              Sale reference: <span className="font-mono">{saleId}</span>
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/sales"
+                className="rounded-full bg-[#153c33] px-5 py-3 text-sm font-semibold text-white"
+              >
+                Open sales history
+              </Link>
+              {canUsePos && (
+                <Link
+                  href="/pos"
+                  className="rounded-full border border-[#d7e0d9] px-5 py-3 text-sm font-semibold"
+                >
+                  Return to POS
+                </Link>
+              )}
+            </div>
+          </section>
+        </div>
+      </main>
+    );
+  }
   const sale = rows[0];
   return (
     <main className="min-h-svh bg-[#f7f4ec] px-4 py-6 text-[#1f2924] sm:px-8 sm:py-8 print:bg-white print:p-0">
